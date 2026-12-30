@@ -170,6 +170,11 @@ open class AppPreferencesUtils private constructor(ctx: Context) {
         key = "wideScreenSplitEnabled"
     )
 
+    var navigationRailOnRight by DataStoreDelegates.boolean(
+        defaultValue = true,
+        key = "navigationRailOnRight"
+    )
+
     var splitRatioPortrait by DataStoreDelegates.float(key = "split_ratio_portrait")
 
     var splitRatioLandscape by DataStoreDelegates.float(key = "split_ratio_landscape")

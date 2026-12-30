@@ -97,6 +97,23 @@ fun HabitSettingsPage(
                 )
             }
             prefsItem {
+                SwitchPref(
+                    key = "navigationRailOnRight",
+                    title = "导航栏放在右侧",
+                    defaultChecked = true,
+                    summary = { "平板上动态、消息等主导航显示在屏幕右边；关闭则显示在左边" },
+                    leadingIcon = {
+                        LeadingIcon {
+                            AvatarIcon(
+                                icon = Icons.Outlined.ViewSidebar,
+                                size = Sizes.Small,
+                                contentDescription = null,
+                            )
+                        }
+                    },
+                )
+            }
+            prefsItem {
                 ListPref(
                     key = "image_load_type",
                     title = stringResource(id = R.string.title_settings_image_load_type),

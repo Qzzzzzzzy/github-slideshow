@@ -78,6 +78,7 @@ private fun NavigationWrapper(
     navigationItems: ImmutableList<NavigationItem>,
     navigationType: MainNavigationType,
     navigationContentPosition: MainNavigationContentPosition,
+    railOnRight: Boolean,
     content: @Composable () -> Unit,
 ) {
     Row(modifier = Modifier.fillMaxSize()) {
@@ -90,7 +91,7 @@ private fun NavigationWrapper(
                 navigationContentPosition = navigationContentPosition
             )
         }
-        AnimatedVisibility(visible = navigationType == MainNavigationType.NAVIGATION_RAIL) {
+        AnimatedVisibility(visible = navigationType == MainNavigationType.NAVIGATION_RAIL && !railOnRight) {
             NavigationRail(
                 currentPosition = currentPosition,
                 onChangePosition = onChangePosition,
@@ -105,6 +106,16 @@ private fun NavigationWrapper(
                 .fillMaxHeight()
         ) {
             content()
+        }
+        AnimatedVisibility(visible = navigationType == MainNavigationType.NAVIGATION_RAIL && railOnRight) {
+            NavigationRail(
+                currentPosition = currentPosition,
+                onChangePosition = onChangePosition,
+                onReselected = onReselected,
+                navigationItems = navigationItems,
+                navigationContentPosition = navigationContentPosition,
+                dividerAtStart = true
+            )
         }
     }
 }
@@ -230,12 +241,19 @@ fun MainPage(
     }
     val screenWidthDp = LocalConfiguration.current.screenWidthDp
     // 8 英寸级小平板横屏虽宽但很矮，常驻侧栏会吃掉约 1/5 宽度，改用窄导航栏把空间让给内容
-    val isSmallTablet = LocalConfiguration.current.smallestScreenWidthDp < 900
-    val navigationType by remember(screenWidthDp, isSmallTablet) {
+    val smallestWidthDp = LocalConfiguration.current.smallestScreenWidthDp
+    val isSmallTablet = smallestWidthDp < 900
+    val railOnRight by rememberPreferenceAsState(
+        key = booleanPreferencesKey("navigationRailOnRight"),
+        defaultValue = LocalContext.current.appPreferences.navigationRailOnRight
+    )
+    val navigationType by remember(screenWidthDp, smallestWidthDp) {
         derivedStateOf {
             when (windowWidthSizeClass) {
                 WindowWidthSizeClass.Compact -> {
-                    MainNavigationType.BOTTOM_NAVIGATION
+                    // 平板调大「显示大小」后竖屏可能不足 600dp，仍保持侧边栏；手机不受影响
+                    if (smallestWidthDp >= 480) MainNavigationType.NAVIGATION_RAIL
+                    else MainNavigationType.BOTTOM_NAVIGATION
                 }
 
                 WindowWidthSizeClass.Medium -> {
@@ -329,7 +347,8 @@ fun MainPage(
             onReselected = onReselected,
             navigationItems = navigationItems,
             navigationType = navigationType,
-            navigationContentPosition = navigationContentPosition
+            navigationContentPosition = navigationContentPosition,
+            railOnRight = railOnRight
         ) {
             MyScaffold(
                 backgroundColor = Color.Transparent,

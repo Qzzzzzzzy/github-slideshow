@@ -297,9 +297,11 @@ fun NavigationRail(
     onChangePosition: (position: Int) -> Unit,
     onReselected: (position: Int) -> Unit,
     navigationItems: ImmutableList<NavigationItem>,
-    navigationContentPosition: MainNavigationContentPosition
+    navigationContentPosition: MainNavigationContentPosition,
+    dividerAtStart: Boolean = false,
 ) {
     Row(modifier = Modifier.fillMaxHeight()) {
+        if (dividerAtStart) RailDivider()
         NavigationRail(
             backgroundColor = ExtendedTheme.colors.bottomBar,
             contentColor = ExtendedTheme.colors.unselected,
@@ -391,13 +393,18 @@ fun NavigationRail(
                 }
             }
         }
-        Spacer(
-            modifier = Modifier
-                .fillMaxHeight()
-                .width(0.5.dp)
-                .background(ExtendedTheme.colors.subtleDivider)
-        )
+        if (!dividerAtStart) RailDivider()
     }
+}
+
+@Composable
+private fun RailDivider() {
+    Spacer(
+        modifier = Modifier
+            .fillMaxHeight()
+            .width(0.5.dp)
+            .background(ExtendedTheme.colors.subtleDivider)
+    )
 }
 
 @Composable
