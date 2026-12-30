@@ -54,8 +54,10 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.Container
 import com.huanchengfly.tieba.post.ui.widgets.compose.EmoticonText
 import com.huanchengfly.tieba.post.ui.widgets.compose.LazyLoad
 import com.huanchengfly.tieba.post.ui.widgets.compose.LoadMoreLayout
+import com.huanchengfly.tieba.post.ui.widgets.compose.LocalSplitThreadOpener
 import com.huanchengfly.tieba.post.ui.widgets.compose.MyLazyColumn
 import com.huanchengfly.tieba.post.ui.widgets.compose.Sizes
+import com.huanchengfly.tieba.post.ui.widgets.compose.SplitThreadTarget
 import com.huanchengfly.tieba.post.ui.widgets.compose.UserHeader
 import com.huanchengfly.tieba.post.ui.widgets.compose.VerticalDivider
 import com.huanchengfly.tieba.post.ui.widgets.compose.debounceClickable
@@ -83,6 +85,7 @@ fun NotificationsListPage(
     }
     val context = LocalContext.current
     val navigator = LocalNavigator.current
+    val splitOpener = LocalSplitThreadOpener.current
     val isRefreshing by viewModel.uiState.collectPartialAsState(
         prop1 = NotificationsListUiState::isRefreshing,
         initial = false
@@ -176,12 +179,15 @@ fun NotificationsListPage(
                 )
             )
         } else {
-            navigator.navigate(
-                ThreadPageDestination(
-                    threadId = tid,
-                    postId = pid
+            val target = SplitThreadTarget(threadId = tid, postId = pid)
+            if (splitOpener?.invoke(target) != true) {
+                navigator.navigate(
+                    ThreadPageDestination(
+                        threadId = tid,
+                        postId = pid
+                    )
                 )
-            )
+            }
         }
     }
 

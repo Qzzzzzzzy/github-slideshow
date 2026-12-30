@@ -4,6 +4,8 @@ name: Build, Deploy
 on:
   workflow_dispatch:
   push:
+    branches:
+      - y700
     tags:
       - 'v*'
 

@@ -58,7 +58,7 @@ android {
     buildToolsVersion = "36.0.0"
     compileSdk = 36
     defaultConfig {
-        applicationId = "com.huanchengfly.tieba.post"
+        applicationId = "com.dalaoqzy.tiebapad"
         minSdk = 23
         //noinspection OldTargetApi
         targetSdk = 36

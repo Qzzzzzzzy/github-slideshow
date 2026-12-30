@@ -32,6 +32,7 @@ import com.huanchengfly.tieba.post.ui.page.history.list.HistoryListUiEvent
 import com.huanchengfly.tieba.post.ui.widgets.compose.BackNavigationIcon
 import com.huanchengfly.tieba.post.ui.widgets.compose.MyScaffold
 import com.huanchengfly.tieba.post.ui.widgets.compose.PagerTabIndicator
+import com.huanchengfly.tieba.post.ui.widgets.compose.SplitHost
 import com.huanchengfly.tieba.post.ui.widgets.compose.TabRow
 import com.huanchengfly.tieba.post.ui.widgets.compose.TitleCentredToolbar
 import com.huanchengfly.tieba.post.utils.HistoryUtil
@@ -56,6 +57,7 @@ fun HistoryPage(
 
     val context = LocalContext.current
 
+    SplitHost(navigator = navigator) {
     MyScaffold(
         backgroundColor = Color.Transparent,
         scaffoldState = scaffoldState,
@@ -159,5 +161,6 @@ fun HistoryPage(
                 }
             }
         }
+    }
     }
 }

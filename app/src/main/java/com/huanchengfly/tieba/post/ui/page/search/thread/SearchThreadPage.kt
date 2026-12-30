@@ -28,7 +28,9 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.ErrorScreen
 import com.huanchengfly.tieba.post.ui.widgets.compose.LazyLoad
 import com.huanchengfly.tieba.post.ui.widgets.compose.LoadMoreLayout
 import com.huanchengfly.tieba.post.ui.widgets.compose.LocalShouldLoad
+import com.huanchengfly.tieba.post.ui.widgets.compose.LocalSplitThreadOpener
 import com.huanchengfly.tieba.post.ui.widgets.compose.SearchThreadList
+import com.huanchengfly.tieba.post.ui.widgets.compose.SplitThreadTarget
 import com.huanchengfly.tieba.post.ui.widgets.compose.states.StateScreen
 import kotlinx.collections.immutable.persistentListOf
 
@@ -40,6 +42,7 @@ fun SearchThreadPage(
     viewModel: SearchThreadViewModel = pageViewModel(),
 ) {
     val navigator = LocalNavigator.current
+    val splitOpener = LocalSplitThreadOpener.current
     LazyLoad(loaded = viewModel.initialized) {
         viewModel.send(SearchThreadUiIntent.Refresh(keyword, initialSortType))
         viewModel.initialized = true
@@ -137,11 +140,17 @@ fun SearchThreadPage(
                     data = data,
                     lazyListState = lazyListState,
                     onItemClick = {
-                        navigator.navigate(
-                            ThreadPageDestination(
-                                threadId = it.tid.toLong()
-                            )
+                        val target = SplitThreadTarget(
+                            threadId = it.tid.toLong(),
+                            forumName = it.forumName,
                         )
+                        if (splitOpener?.invoke(target) != true) {
+                            navigator.navigate(
+                                ThreadPageDestination(
+                                    threadId = target.threadId
+                                )
+                            )
+                        }
                     },
                     onItemUserClick = {
                         if(!it.userId.isNullOrEmpty())navigator.navigate(UserProfilePageDestination(it.userId.toLong()))

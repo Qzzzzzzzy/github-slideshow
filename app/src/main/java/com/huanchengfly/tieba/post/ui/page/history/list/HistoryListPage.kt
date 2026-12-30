@@ -37,9 +37,11 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.Chip
 import com.huanchengfly.tieba.post.ui.widgets.compose.LazyLoad
 import com.huanchengfly.tieba.post.ui.widgets.compose.LoadMoreLayout
 import com.huanchengfly.tieba.post.ui.widgets.compose.LocalSnackbarHostState
+import com.huanchengfly.tieba.post.ui.widgets.compose.LocalSplitThreadOpener
 import com.huanchengfly.tieba.post.ui.widgets.compose.LongClickMenu
 import com.huanchengfly.tieba.post.ui.widgets.compose.MyLazyColumn
 import com.huanchengfly.tieba.post.ui.widgets.compose.Sizes
+import com.huanchengfly.tieba.post.ui.widgets.compose.SplitThreadTarget
 import com.huanchengfly.tieba.post.ui.widgets.compose.UserHeader
 import com.huanchengfly.tieba.post.ui.widgets.compose.rememberMenuState
 import com.huanchengfly.tieba.post.utils.DateTimeUtils
@@ -81,6 +83,7 @@ fun HistoryListPage(
 
     val context = LocalContext.current
     val navigator = LocalNavigator.current
+    val splitOpener = LocalSplitThreadOpener.current
     val snackbarHostState = LocalSnackbarHostState.current
     viewModel.onEvent<HistoryListUiEvent.Delete.Failure> {
         snackbarHostState.showSnackbar(
@@ -142,14 +145,22 @@ fun HistoryListPage(
                                     HistoryUtil.TYPE_THREAD -> {
                                         val extra =
                                             if (it.extras != null) it.extras.fromJson<ThreadHistoryInfoBean>() else null
-                                        navigator.navigate(
-                                            ThreadPageDestination(
-                                                it.data.toLong(),
-                                                postId = extra?.pid?.toLongOrNull() ?: 0L,
-                                                seeLz = extra?.isSeeLz ?: false,
-                                                from = ThreadPageFrom.FROM_HISTORY
-                                            )
+                                        val target = SplitThreadTarget(
+                                            threadId = it.data.toLong(),
+                                            postId = extra?.pid?.toLongOrNull() ?: 0L,
+                                            seeLz = extra?.isSeeLz ?: false,
+                                            from = ThreadPageFrom.FROM_HISTORY
                                         )
+                                        if (splitOpener?.invoke(target) != true) {
+                                            navigator.navigate(
+                                                ThreadPageDestination(
+                                                    target.threadId,
+                                                    postId = target.postId,
+                                                    seeLz = target.seeLz,
+                                                    from = target.from
+                                                )
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -185,14 +196,22 @@ fun HistoryListPage(
                                     HistoryUtil.TYPE_THREAD -> {
                                         val extra =
                                             if (it.extras != null) it.extras.fromJson<ThreadHistoryInfoBean>() else null
-                                        navigator.navigate(
-                                            ThreadPageDestination(
-                                                it.data.toLong(),
-                                                postId = extra?.pid?.toLongOrNull() ?: 0L,
-                                                seeLz = extra?.isSeeLz ?: false,
-                                                from = ThreadPageFrom.FROM_HISTORY
-                                            )
+                                        val target = SplitThreadTarget(
+                                            threadId = it.data.toLong(),
+                                            postId = extra?.pid?.toLongOrNull() ?: 0L,
+                                            seeLz = extra?.isSeeLz ?: false,
+                                            from = ThreadPageFrom.FROM_HISTORY
                                         )
+                                        if (splitOpener?.invoke(target) != true) {
+                                            navigator.navigate(
+                                                ThreadPageDestination(
+                                                    target.threadId,
+                                                    postId = target.postId,
+                                                    seeLz = target.seeLz,
+                                                    from = target.from
+                                                )
+                                            )
+                                        }
                                     }
                                 }
                             }

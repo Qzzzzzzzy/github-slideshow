@@ -14,6 +14,12 @@
 
 ---
 
+> **贴吧 Pad（Y700 适配版）** 基于 [`linzifeng07/tieba-plus-android`](https://github.com/linzifeng07/tieba-plus-android) v4.0.0-plus.5 修改（2026-12-30），沿用 GPL-3.0：
+> - 分栏中缝可拖动调宽，横竖屏分别记忆，双击恢复默认
+> - 收藏、历史、消息、搜索也支持左右分栏
+> - 小平板横屏改用窄导航栏，不再显示常驻宽侧栏
+> - 包名改为 `com.dalaoqzy.tiebapad`，可与官方及其他 TiebaLite 版本共存
+
 > **二次修改声明（GPL-3.0）**
 > 本项目 Fork 自 [`zzc10086/TiebaLite`](https://github.com/zzc10086/TiebaLite)（`4.0-dev` 分支，该仓库源自原作者 [`HuanCheng65/TiebaLite`](https://github.com/HuanCheng65/TiebaLite)），在完整保留原项目提交历史、代码结构与 **GNU GPL-3.0** 开源协议的前提下，进行了功能扩展与缺陷修复（最近修改日期：2026-12-11）。
 > 本项目为独立维护的二次修改版本，与原作者及上游维护者无官方隶属关系。如遇到本修改版相关问题请在本仓库提交 Issue，勿打扰原作者与上游维护者。

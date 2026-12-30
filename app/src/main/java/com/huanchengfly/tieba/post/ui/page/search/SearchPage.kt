@@ -89,6 +89,7 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.MyBackHandler
 import com.huanchengfly.tieba.post.ui.widgets.compose.MyScaffold
 import com.huanchengfly.tieba.post.ui.widgets.compose.PagerTabIndicator
 import com.huanchengfly.tieba.post.ui.widgets.compose.SearchBox
+import com.huanchengfly.tieba.post.ui.widgets.compose.SplitHost
 import com.huanchengfly.tieba.post.ui.widgets.compose.TabClickMenu
 import com.huanchengfly.tieba.post.ui.widgets.compose.TabRow
 import com.huanchengfly.tieba.post.ui.widgets.compose.TopAppBarContainer
@@ -239,6 +240,7 @@ fun SearchPage(
         }
     }
     val pagerState = rememberPagerState { pages.size }
+    SplitHost(navigator = navigator, resetKey = keyword) {
     MyScaffold(
         topBar = {
             TopAppBarContainer(
@@ -317,6 +319,7 @@ fun SearchPage(
                 }
             }
         }
+    }
     }
 }
 

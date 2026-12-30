@@ -55,6 +55,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -74,6 +75,7 @@ import com.huanchengfly.tieba.post.ui.common.theme.compose.ExtendedTheme
 import com.huanchengfly.tieba.post.ui.common.windowsizeclass.WindowSizeClass
 import com.huanchengfly.tieba.post.ui.page.LocalNavigator
 import com.huanchengfly.tieba.post.ui.page.thread.ThreadPageContent
+import com.huanchengfly.tieba.post.ui.page.thread.ThreadPageExtra
 
 object WideScreenSplitDefaults {
     const val PREF_KEY = "wideScreenSplitEnabled"
@@ -88,10 +90,15 @@ object WideScreenSplitDefaults {
     val SplitMinHeight: Dp = 480.dp
 
     /** 参考 IT 之家与 iOS 端排布：左栏占 42%，限制在 310–420dp（窄平板竖屏下按 44% 上限平滑收窄）。 */
-    fun computeLeftWidth(totalWidth: Dp): Dp {
+    fun computeLeftWidth(totalWidth: Dp, ratio: Float = 0f): Dp {
+        if (ratio > 0f) return clampLeftWidth(totalWidth * ratio, totalWidth)
         val minLeft = minOf(310.dp, totalWidth * 0.44f)
         return (totalWidth * 0.42f).coerceIn(minLeft, 420.dp)
     }
+
+    /** 手动拖动时的范围：左栏至少 260dp，右栏至少留 320dp。 */
+    fun clampLeftWidth(left: Dp, totalWidth: Dp): Dp =
+        left.coerceIn(260.dp, maxOf(260.dp, totalWidth - 320.dp))
 }
 
 @Immutable
@@ -102,6 +109,10 @@ data class SplitThreadTarget(
     val threadInfo: ThreadInfo? = null,
     val scrollToReply: Boolean = false,
     val forumName: String? = null,
+    val seeLz: Boolean = false,
+    val sortType: Int = 0,
+    val from: String = "",
+    val extra: ThreadPageExtra? = null,
 ) {
     val sessionKey: String
         get() = "${threadId}_${postId}_${scrollToReply}"
@@ -372,6 +383,7 @@ fun WideScreenSplitLayout(
     val navigator = LocalNavigator.current
     val parentViewModelStoreOwner = LocalViewModelStoreOwner.current
     val density = LocalDensity.current
+    val context = LocalContext.current
 
     BackHandler(enabled = activeTarget != null) {
         onCloseDetail(false)
@@ -404,8 +416,10 @@ fun WideScreenSplitLayout(
         val isSplitActive = hasDetail && canShowSplit && !isDetailExpanded
         val isDetailFullScreen = hasDetail && (!canShowSplit || isDetailExpanded)
 
-        val leftWidth = remember(totalWidth) {
-            WideScreenSplitDefaults.computeLeftWidth(totalWidth)
+        val isPortrait = totalWidth < totalHeight
+        val leftRatio = SplitRatio.get(context, isPortrait)
+        val leftWidth = remember(totalWidth, leftRatio) {
+            WideScreenSplitDefaults.computeLeftWidth(totalWidth, leftRatio)
         }
         val dividerWidth = 1.dp
 
@@ -525,6 +539,10 @@ fun WideScreenSplitLayout(
                             navigator = navigator,
                             forumId = activeTarget.forumId,
                             postId = activeTarget.postId,
+                            seeLz = activeTarget.seeLz,
+                            sortType = activeTarget.sortType,
+                            from = activeTarget.from,
+                            extra = activeTarget.extra,
                             threadInfo = activeTarget.threadInfo,
                             scrollToReply = activeTarget.scrollToReply,
                             embeddedInSplit = true,
@@ -540,6 +558,15 @@ fun WideScreenSplitLayout(
                     }
                 }
             }
+        }
+
+        // 放在最后，保证手柄压在左右两栏之上
+        if (isSplitActive) {
+            SplitDragHandle(
+                leftWidth = leftWidth,
+                totalWidth = totalWidth,
+                onRatioChange = { SplitRatio.set(context, isPortrait, it) },
+            )
         }
     }
 }

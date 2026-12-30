@@ -170,6 +170,10 @@ open class AppPreferencesUtils private constructor(ctx: Context) {
         key = "wideScreenSplitEnabled"
     )
 
+    var splitRatioPortrait by DataStoreDelegates.float(key = "split_ratio_portrait")
+
+    var splitRatioLandscape by DataStoreDelegates.float(key = "split_ratio_landscape")
+
     var interactionDisclaimerAcceptedV1 by DataStoreDelegates.boolean(
         defaultValue = false,
         key = "interaction_disclaimer_accepted_v1"

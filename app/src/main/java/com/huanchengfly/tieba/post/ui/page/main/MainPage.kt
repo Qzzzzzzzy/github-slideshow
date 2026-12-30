@@ -229,7 +229,9 @@ fun MainPage(
         }
     }
     val screenWidthDp = LocalConfiguration.current.screenWidthDp
-    val navigationType by remember(screenWidthDp) {
+    // 8 英寸级小平板横屏虽宽但很矮，常驻侧栏会吃掉约 1/5 宽度，改用窄导航栏把空间让给内容
+    val isSmallTablet = LocalConfiguration.current.smallestScreenWidthDp < 900
+    val navigationType by remember(screenWidthDp, isSmallTablet) {
         derivedStateOf {
             when (windowWidthSizeClass) {
                 WindowWidthSizeClass.Compact -> {
@@ -241,7 +243,7 @@ fun MainPage(
                 }
 
                 WindowWidthSizeClass.Expanded -> {
-                    if (foldingDevicePosture is DevicePosture.BookPosture || screenWidthDp < 1100) {
+                    if (foldingDevicePosture is DevicePosture.BookPosture || screenWidthDp < 1100 || isSmallTablet) {
                         MainNavigationType.NAVIGATION_RAIL
                     } else {
                         MainNavigationType.PERMANENT_NAVIGATION_DRAWER

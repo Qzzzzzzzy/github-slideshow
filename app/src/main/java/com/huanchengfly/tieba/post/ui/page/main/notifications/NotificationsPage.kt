@@ -52,6 +52,7 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.BackNavigationIcon
 import com.huanchengfly.tieba.post.ui.widgets.compose.LazyLoadHorizontalPager
 import com.huanchengfly.tieba.post.ui.widgets.compose.MyScaffold
 import com.huanchengfly.tieba.post.ui.widgets.compose.PagerTabIndicator
+import com.huanchengfly.tieba.post.ui.widgets.compose.SplitHost
 import com.huanchengfly.tieba.post.ui.widgets.compose.TabRow
 import com.huanchengfly.tieba.post.ui.widgets.compose.TitleCentredToolbar
 import com.huanchengfly.tieba.post.ui.widgets.compose.Toolbar
@@ -234,6 +235,7 @@ private fun NotificationsContent(
         )
     }
 
+    SplitHost(navigator = navigator) {
     if (asStandalone) {
         MyScaffold(
             backgroundColor = Color.Transparent,
@@ -290,5 +292,6 @@ private fun NotificationsContent(
                 pages[it].second()
             }
         }
+    }
     }
 }

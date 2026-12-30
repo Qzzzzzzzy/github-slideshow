@@ -62,6 +62,10 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.LongClickMenu
 import com.huanchengfly.tieba.post.ui.widgets.compose.MyLazyColumn
 import com.huanchengfly.tieba.post.ui.widgets.compose.MyScaffold
 import com.huanchengfly.tieba.post.ui.widgets.compose.Sizes
+import com.huanchengfly.tieba.post.ui.widgets.compose.LocalSplitThreadOpener
+import com.huanchengfly.tieba.post.ui.widgets.compose.SplitHost
+import com.huanchengfly.tieba.post.ui.widgets.compose.SplitSelectionOverlay
+import com.huanchengfly.tieba.post.ui.widgets.compose.SplitThreadTarget
 import com.huanchengfly.tieba.post.ui.widgets.compose.TitleCentredToolbar
 import com.huanchengfly.tieba.post.ui.widgets.compose.UserHeader
 import com.huanchengfly.tieba.post.ui.widgets.compose.states.StateScreen
@@ -128,6 +132,8 @@ fun ThreadStorePage(
     viewModel.onEvent<ThreadStoreUiEvent.Delete.Success> {
         scaffoldState.snackbarHostState.showSnackbar(context.getString(R.string.delete_store_success))
     }
+    SplitHost(navigator = navigator) {
+    val splitOpener = LocalSplitThreadOpener.current
     MyScaffold(
         backgroundColor = Color.Transparent,
         scaffoldState = scaffoldState,
@@ -181,6 +187,7 @@ fun ThreadStorePage(
                             items = data,
                             key = { it.threadId }
                         ) { info ->
+                            Box {
                             StoreItem(
                                 info = info,
                                 onUserClick = {
@@ -189,19 +196,29 @@ fun ThreadStorePage(
                                     }
                                 },
                                 onClick = {
-                                    navigator.navigate(
-                                        ThreadPageDestination(
-                                            threadId = info.threadId.toLong(),
-                                            postId = info.markPid.toLong(),
-                                            seeLz = context.appPreferences.collectThreadSeeLz,
-                                            sortType = if(context.appPreferences.collectThreadDescSort) ThreadSortType.SORT_TYPE_DESC else ThreadSortType.SORT_TYPE_DEFAULT,
-                                            from = ThreadPageFrom.FROM_STORE,
-                                            extra = ThreadPageFromStoreExtra(
-                                                maxPid = info.maxPid.toLong(),
-                                                maxFloor = info.postNo.toInt()
-                                            )
+                                    val target = SplitThreadTarget(
+                                        threadId = info.threadId.toLong(),
+                                        postId = info.markPid.toLong(),
+                                        seeLz = context.appPreferences.collectThreadSeeLz,
+                                        sortType = if (context.appPreferences.collectThreadDescSort) ThreadSortType.SORT_TYPE_DESC else ThreadSortType.SORT_TYPE_DEFAULT,
+                                        from = ThreadPageFrom.FROM_STORE,
+                                        extra = ThreadPageFromStoreExtra(
+                                            maxPid = info.maxPid.toLong(),
+                                            maxFloor = info.postNo.toInt()
                                         )
                                     )
+                                    if (splitOpener?.invoke(target) != true) {
+                                        navigator.navigate(
+                                            ThreadPageDestination(
+                                                threadId = target.threadId,
+                                                postId = target.postId,
+                                                seeLz = target.seeLz,
+                                                sortType = target.sortType,
+                                                from = target.from,
+                                                extra = target.extra
+                                            )
+                                        )
+                                    }
                                 },
                                 onDelete = {
                                     viewModel.send(
@@ -211,6 +228,11 @@ fun ThreadStorePage(
                                     )
                                 }
                             )
+                            SplitSelectionOverlay(
+                                threadId = info.threadId.toLong(),
+                                modifier = Modifier.matchParentSize(),
+                            )
+                            }
                         }
                     }
                 }
@@ -224,6 +246,7 @@ fun ThreadStorePage(
                 )
             }
         }
+    }
     }
 }
 
